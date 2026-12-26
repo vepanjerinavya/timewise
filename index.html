@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TimeWise — Personal Time & Study Manager</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- AUTH VIEW -->
+  <div id="authView" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo">TW</div>
+        <div>
+          <h1 id="authAppTitle">TimeWise</h1>
+          <p id="authAppSubtitle">Offline Personal Time & Study Manager</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tabSignIn" class="auth-tab active" type="button">Sign In</button>
+        <button id="tabSignUp" class="auth-tab" type="button">Create Account</button>
+      </div>
+
+      <form id="authForm" autocomplete="off">
+        <div id="nameGroup" class="form-group hidden">
+          <label for="authName">Full Name</label>
+          <input id="authName" type="text" placeholder="e.g. Hithendra" />
+        </div>
+        <div class="form-group">
+          <label for="authEmail">Email or Username</label>
+          <input id="authEmail" type="text" placeholder="student@timewise.local" required />
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="Enter password" required />
+        </div>
+        <div id="roleGroup" class="form-group hidden">
+          <label for="authRole">Profile Type</label>
+          <select id="authRole">
+            <option value="Student">Student</option>
+            <option value="Working Professional">Working Professional</option>
+            <option value="Learner">Self-Learner</option>
+          </select>
+        </div>
+        <p id="authError" class="auth-error"></p>
+        <button id="authSubmitBtn" class="btn btn-primary btn-block" type="submit">Sign In to TimeWise</button>
+      </form>
+
+      <div class="auth-footer">
+        <button id="demoLoginBtn" class="btn btn-ghost btn-block" type="button">Try Demo Account (Pre-loaded Data)</button>
+        <small>100% Offline • Data stays in your browser (localStorage)</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appView" class="app-shell hidden">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo sm" id="sidebarLogo">TW</div>
+        <div>
+          <h2 id="sidebarTitle">TimeWise</h2>
+          <span id="sidebarRole" class="role-badge">Student</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="dashboard">Dashboard</button>
+        <button class="nav-item" data-section="schedule">Schedule</button>
+        <button class="nav-item" data-section="pomodoro">Pomodoro</button>
+        <button class="nav-item" data-section="goals">Daily Goals</button>
+        <button class="nav-item" data-section="deadlines">Deadlines</button>
+        <button class="nav-item" data-section="attendance">Attendance</button>
+        <button class="nav-item" data-section="notes">Quick Notes</button>
+        <button class="nav-item" data-section="exams">Exam Countdown</button>
+        <button class="nav-item" data-section="analytics">Progress Charts</button>
+        <button class="nav-item" data-section="reminders">Reminders</button>
+        <button class="nav-item" data-section="settings">Settings</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div id="userAvatar" class="avatar">H</div>
+          <div class="user-meta">
+            <strong id="userNameDisplay">User</strong>
+            <span id="userEmailDisplay">user@local</span>
+          </div>
+        </div>
+        <div class="sidebar-actions">
+          <button id="exportBtn" class="btn btn-sm btn-ghost" title="Backup data as JSON">Export</button>
+          <button id="logoutBtn" class="btn btn-sm btn-danger">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="todayDate" class="muted"></p>
+        </div>
+        <div class="topbar-right">
+          <span id="streakBadge" class="pill pill-accent">Streak: 0 days</span>
+          <button id="themeToggle" class="btn btn-ghost btn-sm" type="button">Light Mode</button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section id="section-dashboard" class="section active">
+        <div class="kpi-grid">
+          <div class="card kpi">
+            <span class="kpi-label">Today's Goals</span>
+            <strong id="kpiGoals">0 / 0</strong>
+            <div class="progress-track"><div id="kpiGoalsBar" class="progress-fill"></div></div>
+          </div>
+          <div class="card kpi">
+            <span class="kpi-label">Focus Time Today</span>
+            <strong id="kpiFocus">0 min</strong>
+            <span class="muted small" id="kpiSessions">0 sessions completed</span>
+          </div>
+          <div class="card kpi">
+            <span class="kpi-label">Overall Attendance</span>
+            <strong id="kpiAttendance">0%</strong>
+            <span class="muted small" id="kpiAttendanceHint">Target: 75% minimum</span>
+          </div>
+          <div class="card kpi">
+            <span class="kpi-label">Pending Deadlines</span>
+            <strong id="kpiDeadlines">0</strong>
+            <span class="muted small" id="kpiNextDeadline">No upcoming deadlines</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Today's Schedule Preview</h3>
+              <button class="btn btn-sm btn-ghost" onclick="switchSection('schedule')">Open</button>
+            </div>
+            <ul id="dashScheduleList" class="clean-list"></ul>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>Upcoming Deadlines & Exams</h3>
+              <button class="btn btn-sm btn-ghost" onclick="switchSection('deadlines')">Open</button>
+            </div>
+            <ul id="dashDeadlineList" class="clean-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDULE -->
+      <section id="section-schedule" class="section">
+        <div class="card">
+          <h3>Add Study / Work Block</h3>
+          <form id="scheduleForm" class="inline-form">
+            <input id="schedTime" type="time" required />
+            <input id="schedEnd" type="time" required />
+            <input id="schedTitle" type="text" placeholder="Subject / Task (e.g. DSA Practice)" required />
+            <select id="schedTag">
+              <option value="Study">Study</option>
+              <option value="Work">Work</option>
+              <option value="Revision">Revision</option>
+              <option value="Break">Break</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Add Slot</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Daily Timeline</h3>
+          <ul id="scheduleList" class="clean-list"></ul>
+        </div>
+      </section>
+
+      <!-- POMODORO -->
+      <section id="section-pomodoro" class="section">
+        <div class="card pomo-card">
+          <div class="pomo-modes">
+            <button class="btn btn-sm btn-primary pomo-mode-btn" data-mode="focus" data-min="25">Focus (25m)</button>
+            <button class="btn btn-sm btn-ghost pomo-mode-btn" data-mode="short" data-min="5">Short Break (5m)</button>
+            <button class="btn btn-sm btn-ghost pomo-mode-btn" data-mode="long" data-min="15">Long Break (15m)</button>
+          </div>
+          <div id="pomoDisplay" class="pomo-timer">25:00</div>
+          <p id="pomoLabel" class="muted">Focus Session — Stay Consistent</p>
+          <div class="pomo-controls">
+            <button id="pomoStartBtn" class="btn btn-primary">Start</button>
+            <button id="pomoPauseBtn" class="btn btn-ghost">Pause</button>
+            <button id="pomoResetBtn" class="btn btn-danger">Reset</button>
+          </div>
+          <div class="pomo-custom">
+            <label>Custom Focus (min):
+              <input id="pomoCustomMin" type="number" min="1" max="120" value="25" />
+            </label>
+            <button id="pomoApplyCustom" class="btn btn-sm btn-ghost">Apply</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOALS -->
+      <section id="section-goals" class="section">
+        <div class="card">
+          <div class="card-head">
+            <h3>Add Daily Goal</h3>
+            <button id="clearDoneGoalsBtn" class="btn btn-sm btn-ghost" type="button">Clear Completed</button>
+          </div>
+          <form id="goalForm" class="inline-form">
+            <input id="goalInput" type="text" placeholder="e.g. Solve 3 Java array problems" required />
+            <select id="goalPriority">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <button class="btn btn-primary" type="submit">Add Goal</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Today's Checklist</h3>
+            <span id="goalsSummary" class="muted small">0% Done</span>
+          </div>
+          <ul id="goalsList" class="clean-list"></ul>
+        </div>
+      </section>
+
+      <!-- DEADLINES -->
+      <section id="section-deadlines" class="section">
+        <div class="card">
+          <h3>Add Assignment / Deadline</h3>
+          <form id="deadlineForm" class="inline-form">
+            <input id="deadTitle" type="text" placeholder="Assignment or Project Title" required />
+            <input id="deadSubject" type="text" placeholder="Subject / Category" required />
+            <input id="deadDate" type="date" required />
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Assignments & Due Dates</h3>
+          <ul id="deadlinesList" class="clean-list"></ul>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE -->
+      <section id="section-attendance" class="section">
+        <div class="card">
+          <h3>Add Subject / Class</h3>
+          <form id="attendanceForm" class="inline-form">
+            <input id="attSubject" type="text" placeholder="e.g. Computer Networks" required />
+            <button class="btn btn-primary" type="submit">Add Subject</button>
+          </form>
+        </div>
+        <div id="attendanceGrid" class="att-grid"></div>
+      </section>
+
+      <!-- QUICK NOTES -->
+      <section id="section-notes" class="section">
+        <div class="card">
+          <h3>Add Study Note / Scratchpad</h3>
+          <form id="noteForm" class="stack-form">
+            <input id="noteTitle" type="text" placeholder="Note Title (e.g. DBMS Normalization)" required />
+            <input id="noteSubject" type="text" placeholder="Subject / Tag (e.g. SQL)" />
+            <textarea id="noteBody" rows="4" placeholder="Write key points, formulas, or revision notes..." required></textarea>
+            <button class="btn btn-primary" type="submit">Save Note</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Saved Notes</h3>
+            <input id="noteSearch" type="text" placeholder="Search notes..." class="search-input" />
+          </div>
+          <div id="notesList" class="notes-grid"></div>
+        </div>
+      </section>
+
+      <!-- EXAM COUNTDOWN -->
+      <section id="section-exams" class="section">
+        <div class="card">
+          <h3>Add Exam / Milestone Countdown</h3>
+          <form id="examForm" class="inline-form">
+            <input id="examName" type="text" placeholder="e.g. NPTEL Proctored Exam" required />
+            <input id="examDate" type="date" required />
+            <button class="btn btn-primary" type="submit">Add Exam</button>
+          </form>
+        </div>
+        <div id="examGrid" class="att-grid"></div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="section-analytics" class="section">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Weekly Focus Minutes</h3>
+            <canvas id="focusChart" width="520" height="240"></canvas>
+          </div>
+          <div class="card">
+            <h3>Attendance by Subject (%)</h3>
+            <canvas id="attendanceChart" width="520" height="240"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- REMINDERS -->
+      <section id="section-reminders" class="section">
+        <div class="card">
+          <h3>Automatic Audio Reminders</h3>
+          <form id="reminderForm" class="inline-form">
+            <input id="remTitle" type="text" placeholder="Reminder text (e.g. Drink water / Revise notes)" required />
+            <input id="remTime" type="time" required />
+            <button class="btn btn-primary" type="submit">Set Reminder</button>
+          </form>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Active Reminders</h3>
+            <button id="testSoundBtn" class="btn btn-sm btn-ghost" type="button">Test Alert Sound</button>
+          </div>
+          <ul id="remindersList" class="clean-list"></ul>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="section-settings" class="section">
+        <div class="grid-2">
+          <div class="card">
+            <h3>Branding & Title Settings</h3>
+            <form id="settingsForm" class="stack-form">
+              <div class="form-group">
+                <label for="setAppTitle">Website / App Title</label>
+                <input id="setAppTitle" type="text" placeholder="TimeWise" required />
+              </div>
+              <div class="form-group">
+                <label for="setAppSubtitle">Subtitle / Tagline</label>
+                <input id="setAppSubtitle" type="text" placeholder="Offline Personal Time & Study Manager" />
+              </div>
+              <div class="form-group">
+                <label for="setLogoText">Logo Badge Text (1–3 chars)</label>
+                <input id="setLogoText" type="text" maxlength="3" placeholder="TW" />
+              </div>
+              <div class="form-group">
+                <label for="setUserName">Display Name</label>
+                <input id="setUserName" type="text" required />
+              </div>
+              <div class="form-group">
+                <label for="setAccentColor">Accent Color</label>
+                <select id="setAccentColor">
+                  <option value="sky">Sky Blue (Default)</option>
+                  <option value="emerald">Emerald Green</option>
+                  <option value="violet">Violet Indigo</option>
+                  <option value="amber">Amber Gold</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="setAttendanceTarget">Attendance Target (%)</label>
+                <input id="setAttendanceTarget" type="number" min="50" max="100" value="75" />
+              </div>
+              <div class="form-group">
+                <label class="checkbox-row">
+                  <input id="setSoundEnabled" type="checkbox" checked />
+                  Enable Web Audio API alert chimes
+                </label>
+              </div>
+              <button class="btn btn-primary" type="submit">Save Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Backup, Restore & Reset</h3>
+            <p class="muted small" style="margin-bottom:14px;">
+              Import a previously exported JSON backup or reset your current account's data.
+            </p>
+            <div class="stack-form">
+              <label class="btn btn-ghost btn-block" style="text-align:center;">
+                Import JSON Backup
+                <input id="importFileInput" type="file" accept=".json" class="hidden" />
+              </label>
+              <button id="exportSettingsBtn" class="btn btn-primary btn-block" type="button">Download JSON Backup</button>
+              <button id="resetDemoBtn" class="btn btn-ghost btn-block" type="button">Load Sample Data</button>
+              <button id="wipeDataBtn" class="btn btn-danger btn-block" type="button">Wipe My Account Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
